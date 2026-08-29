@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Men's Fitness" />
+  <meta name="description" content="Entrenador personal offline con rutinas, sobrecarga progresiva, registro y gamificación." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="icon" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <title>Men's Fitness</title>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="app" class="app-shell">
+    <header class="topbar glass-subtle">
+      <div>
+        <p class="eyebrow" id="todayLabel"></p>
+        <h1 id="screenTitle">Inicio</h1>
+      </div>
+      <button class="icon-btn" id="profileBtn" aria-label="Abrir perfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></svg>
+      </button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="screen active" data-screen="home">
+        <div class="hero-card glass-medium">
+          <div class="hero-copy">
+            <span class="pill">PLAN ADAPTATIVO</span>
+            <h2 id="heroTitle">Tu entrenamiento, ajustado a ti.</h2>
+            <p id="heroSubtitle">Configura tu perfil y genera una rutina basada en tus objetivos y equipo.</p>
+          </div>
+          <div class="hero-orb" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><path d="M30 66h12V54H30v12Zm18 8h24V46H48v28Zm30-8h12V54H78v12ZM21 71h9V49h-9v22Zm69 0h9V49h-9v22Z"/></svg>
+          </div>
+          <button class="primary-btn" id="startWorkoutBtn">Iniciar entrenamiento</button>
+        </div>
+
+        <div class="section-head"><h3>Hoy</h3><button class="text-btn" data-go="plan">Ver plan</button></div>
+        <div id="todayWorkoutCard" class="card interactive"></div>
+
+        <div class="stats-grid">
+          <article class="metric-card glass-subtle"><span>Racha</span><strong id="streakStat">0</strong><small>días</small></article>
+          <article class="metric-card glass-subtle"><span>Volumen</span><strong id="volumeStat">0</strong><small>kg sem.</small></article>
+          <article class="metric-card glass-subtle"><span>Nivel</span><strong id="levelStat">1</strong><small id="rankStat">Rookie</small></article>
+        </div>
+
+        <div class="section-head"><h3>Progreso reciente</h3><button class="text-btn" data-go="progress">Detalles</button></div>
+        <article class="chart-card glass-subtle"><canvas id="homeChart" width="680" height="250" aria-label="Gráfica de volumen semanal"></canvas><div id="chartEmpty" class="empty-mini">Registra entrenamientos para ver tu tendencia.</div></article>
+      </section>
+
+      <section class="screen" data-screen="plan">
+        <div class="segmented" role="tablist" aria-label="Vista de plan"><button class="active" data-plan-tab="week">Semana</button><button data-plan-tab="routine">Rutina</button></div>
+        <div id="planContent"></div>
+        <button class="secondary-btn full" id="regeneratePlanBtn">Regenerar plan</button>
+      </section>
+
+      <section class="screen" data-screen="workout">
+        <div id="workoutEmpty" class="empty-state">
+          <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M7 7v10M17 7v10M3 9v6M21 9v6M7 12h10"/></svg></div>
+          <h2>No hay sesión activa</h2><p>Elige el entrenamiento de hoy o uno de tu plan.</p>
+          <button class="primary-btn" id="pickWorkoutBtn">Elegir entrenamiento</button>
+        </div>
+        <div id="workoutActive" hidden></div>
+      </section>
+
+      <section class="screen" data-screen="progress">
+        <div class="stats-grid progress-summary">
+          <article class="metric-card"><span>Sesiones</span><strong id="sessionsStat">0</strong><small>total</small></article>
+          <article class="metric-card"><span>PR</span><strong id="prStat">0</strong><small>récords</small></article>
+          <article class="metric-card"><span>XP</span><strong id="xpStat">0</strong><small>acumulado</small></article>
+        </div>
+        <article class="chart-card"><div class="section-head tight"><h3>Volumen por sesión</h3><span class="caption">Últimas 10</span></div><canvas id="progressChart" width="680" height="300"></canvas></article>
+        <div class="section-head"><h3>Historial</h3><button class="text-btn" id="clearHistoryBtn">Gestionar</button></div>
+        <div id="historyList" class="stack"></div>
+      </section>
+
+      <section class="screen" data-screen="library">
+        <label class="search glass-subtle"><svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z"/></svg><input id="exerciseSearch" type="search" placeholder="Buscar ejercicio" enterkeyhint="search" autocomplete="off"/><button id="clearSearch" aria-label="Limpiar">×</button></label>
+        <div class="filter-row" id="muscleFilters"></div>
+        <p class="caption" id="libraryCount"></p>
+        <div id="exerciseList" class="stack"></div>
+      </section>
+
+      <section class="screen" data-screen="settings">
+        <div class="settings-group"><p class="group-label">Apariencia</p><div class="settings-card">
+          <button class="settings-row" id="themeRow"><span><b>Tema</b><small>Claro, oscuro o automático</small></span><em id="themeValue">Automático</em><i>›</i></button>
+          <label class="settings-row switch-row"><span><b>Animaciones</b><small>Movimiento y microinteracciones</small></span><input id="motionToggle" type="checkbox" checked><span class="switch"></span></label>
+        </div></div>
+        <div class="settings-group"><p class="group-label">Entrenamiento</p><div class="settings-card">
+          <button class="settings-row" id="profileSettingsRow"><span><b>Perfil y objetivos</b><small id="profileSummary">Configura tu entrenamiento</small></span><i>›</i></button>
+          <button class="settings-row" id="progressionInfoRow"><span><b>Motor de progresión</b><small>Cómo se calculan tus cargas</small></span><i>›</i></button>
+        </div></div>
+        <div class="settings-group"><p class="group-label">Datos y almacenamiento</p><div class="settings-card">
+          <button class="settings-row" id="exportBtn"><span><b>Exportar backup</b><small>Guarda una copia JSON</small></span><i>↗</i></button>
+          <button class="settings-row" id="importBtn"><span><b>Importar backup</b><small>Restaura tus datos</small></span><i>↙</i></button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+          <button class="settings-row danger-row" id="resetBtn"><span><b>Restablecer aplicación</b><small>Borra perfil, plan e historial</small></span><i>›</i></button>
+        </div></div>
+        <div class="privacy-card glass-subtle"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Privacidad por diseño</b><p>Tus datos permanecen en este dispositivo. Men’s Fitness no necesita una cuenta ni envía tu historial a un servidor.</p></div></div>
+        <p class="version">Men's Fitness · Versión <span id="versionLabel">1.0.0</span></p>
+      </section>
+    </main>
+
+    <nav class="tabbar glass-floating" aria-label="Navegación principal">
+      <button class="tab active" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V21h-6v-6H9v6H3v-9.5Z"/></svg><span>Inicio</span></button>
+      <button class="tab" data-go="plan"><svg viewBox="0 0 24 24"><path d="M6 3v3M18 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"/><path d="M8 12h3M13 12h3M8 16h3"/></svg><span>Plan</span></button>
+      <button class="tab action-tab" data-go="workout"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M7 7v10M17 7v10M3 9v6M21 9v6M7 12h10"/></svg></span><span>Entrenar</span></button>
+      <button class="tab" data-go="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progreso</span></button>
+      <button class="tab" data-go="library"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg><span>Ejercicios</span></button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="update-banner glass-strong" id="updateBanner" hidden><span>Nueva versión disponible</span><button id="updateBtn">Actualizar</button></div>
+  <div class="modal-root" id="modalRoot" aria-live="polite"></div>
+
+  <template id="sheetTemplate"><div class="backdrop"><section class="sheet glass-strong" role="dialog" aria-modal="true"><div class="drag-indicator"></div><button class="sheet-close icon-btn" aria-label="Cerrar">×</button><div class="sheet-body"></div></section></div></template>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

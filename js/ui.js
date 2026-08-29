@@ -1,0 +1,15 @@
+export function $(s,root=document){return root.querySelector(s)}
+export function $$(s,root=document){return [...root.querySelectorAll(s)]}
+export function escapeHTML(v=''){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+export function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1900)}
+export function closeSheet(){const root=$('#modalRoot');root.innerHTML=''}
+export function openSheet(html,{onOpen}={}){const tpl=$('#sheetTemplate');const node=tpl.content.cloneNode(true);const root=$('#modalRoot');root.innerHTML='';root.append(node);const backdrop=$('.backdrop',root);$('.sheet-body',root).innerHTML=html;$('.sheet-close',root).onclick=closeSheet;backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeSheet()});onOpen?.(root);return root}
+export function confirmSheet({title,message,confirmText='Confirmar',danger=false,onConfirm}){return openSheet(`<h2>${escapeHTML(title)}</h2><p style="color:var(--text-2);line-height:1.5">${escapeHTML(message)}</p><div class="sheet-actions"><button class="secondary-btn" data-cancel>Cancelar</button><button class="primary-btn ${danger?'danger-btn':''}" data-confirm>${escapeHTML(confirmText)}</button></div>`,{onOpen(root){$('[data-cancel]',root).onclick=closeSheet;$('[data-confirm]',root).onclick=async()=>{await onConfirm?.();closeSheet()}}})}
+export function formatDate(iso,{short=false}={}){const d=new Date(iso);return new Intl.DateTimeFormat('es-MX',short?{day:'2-digit',month:'short'}:{weekday:'short',day:'numeric',month:'short'}).format(d)}
+export function downloadJSON(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+export function drawChart(canvas,values){
+ const ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1,w=canvas.clientWidth||340,h=canvas.clientHeight||150;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);if(!values.length)return;
+ const max=Math.max(...values,1),pad=16,usableH=h-pad*2,step=(w-pad*2)/Math.max(1,values.length-1);const css=getComputedStyle(document.documentElement);const accent=css.getPropertyValue('--accent').trim(),line=css.getPropertyValue('--line').trim(),text2=css.getPropertyValue('--text-2').trim();
+ ctx.strokeStyle=line;ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad+i*(usableH/3);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}
+ ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();values.forEach((v,i)=>{const x=pad+i*step,y=h-pad-(v/max)*usableH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle=accent;values.forEach((v,i)=>{const x=pad+i*step,y=h-pad-(v/max)*usableH;ctx.beginPath();ctx.arc(x,y,3.4,0,Math.PI*2);ctx.fill()});ctx.fillStyle=text2;ctx.font='10px -apple-system,system-ui';ctx.textAlign='right';ctx.fillText(Math.round(max).toLocaleString(),w-pad,pad+9)
+}
